@@ -1,5 +1,5 @@
-import { Types } from "mongoose";
-import { IUser, User, UserDocument } from "./user.model.js";
+import { ClientSession, Types } from "mongoose";
+import { IUser, User, UserDocument, UserRole } from "./user.model.js";
 
 export type UserLean = IUser & {
     _id: Types.ObjectId;
@@ -43,11 +43,17 @@ const findUserByUsername = async (
 
 const findUserById = async (
     id: string | Types.ObjectId,
+    dbSession?: ClientSession,
 ): Promise<UserSummary | null> => {
-    return User.findById(id)
-        .select("name username email role")
-        .lean<UserSummary>()
-        .exec();
+    const query = User.findById(id).select(
+        "_id name username email role status",
+    );
+
+    if (dbSession) {
+        query.session(dbSession);
+    }
+
+    return query.lean<UserSummary>().exec();
 };
 
 const findAllUsers = async (): Promise<UserSummary[]> => {
@@ -73,6 +79,22 @@ const updateUserDisplayName = async (
     ).exec();
 };
 
+const updateUserRole = async (
+    id: string | Types.ObjectId,
+    role: UserRole,
+    dbSession?: ClientSession,
+): Promise<UserDocument | null> => {
+    return User.findByIdAndUpdate(
+        id,
+        { role },
+        {
+            new: true,
+            runValidators: true,
+            ...(dbSession ? { session: dbSession } : {}),
+        },
+    ).exec();
+};
+
 export const userRepo = {
     findUserForLogin,
     userExistsByEmail,
@@ -81,4 +103,5 @@ export const userRepo = {
     findAllUsers,
     createUser,
     updateUserDisplayName,
+    updateUserRole,
 };
