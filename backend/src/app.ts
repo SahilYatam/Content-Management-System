@@ -19,6 +19,7 @@ import { sessionRouter } from "./modules/session/session.routes.js";
 import { roleRequestRouter } from "./modules/role/role-request.routes.js";
 import { categoryRouter } from "./modules/category/category.route.js";
 import { articleRouter } from "./modules/article/article.routes.js";
+import { bookmarkRouter } from "./modules/bookmark/bookmark.routes.js";
 
 export const app = express();
 
@@ -60,7 +61,8 @@ app.use("/api/user", userRouter);
 app.use("/api/session", sessionRouter);
 app.use("/api/role-request", roleRequestRouter);
 app.use("/api/categories", categoryRouter);
-app.use("/api/article", articleRouter);
+app.use("/api/articles", articleRouter);
+app.use("/api/bookmarks", bookmarkRouter);
 
 app.get("/api/v1/test", (req, res) => {
     res.json({

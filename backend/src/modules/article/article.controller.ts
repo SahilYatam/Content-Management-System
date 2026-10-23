@@ -17,6 +17,7 @@ import type {
 
 import { ARTICLE_STATUS } from "./article.model.js";
 import type { ArticleStatus } from "./article.model.js";
+import { getAuthenticatedUserId } from "../user/user.controller.js";
 
 const getArticleId = (req: Request): string => {
     const rawId = req.params.id;
@@ -29,17 +30,6 @@ const getArticleId = (req: Request): string => {
     return id;
 };
 
-const getAuthenticatedUserId = (
-    req: Request,
-): Types.ObjectId | string => {
-    const userId = req.user?._id;
-
-    if (!userId) {
-        throw new ApiError(401, "Authentication required");
-    }
-
-    return userId;
-};
 
 const createArticle = asyncHandler(
     async (req: Request, res: Response) => {

@@ -1,8 +1,23 @@
 import { Request, Response } from "express";
-import { asyncHandler, ApiResponse } from "../../shared/index.js";
+import { asyncHandler, ApiResponse, ApiError } from "../../shared/index.js";
 import { setCookies, clearCookies } from "../session/cookies.js";
 import { userService } from "./user.service.js";
 import { sessionService } from "../session/session.service.js";
+import { Types } from "mongoose";
+
+export const getAuthenticatedUserId = (
+    req: Request,
+): Types.ObjectId | string => {
+    const userId = req.user?._id;
+
+    if (!userId) {
+        throw new ApiError(401, "Authentication required");
+    }
+
+    return userId;
+};
+
+
 
 const getUser = asyncHandler(async (req: Request, res: Response) => {
     const userId = req.user?._id;
