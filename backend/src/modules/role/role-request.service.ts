@@ -12,7 +12,8 @@ import {
     roleRequestRepo,
     type CreateRoleRequestInput,
 } from "./role-request.repository.js";
-import { auditLogRepo } from "../auditLog/auditLog.repository.js";
+
+import { auditLogService } from "../auditLog/auditLog.service.js";
 
 type CreateRequestData = Omit<CreateRoleRequestInput, "userId">;
 
@@ -100,7 +101,7 @@ const createRequest = async (
                 dbSession,
             );
 
-            await auditLogRepo.createAuditLog(
+            await auditLogService.recordAuditEvent(
                 {
                     actorUserId: userId,
                     action: AUDIT_ACTION.ROLE_REQUESTED,
@@ -243,7 +244,7 @@ const reviewRequest = async (
                     ? AUDIT_ACTION.ROLE_APPROVED
                     : AUDIT_ACTION.ROLE_REJECTED;
 
-            await auditLogRepo.createAuditLog(
+            await auditLogService.recordAuditEvent(
                 {
                     actorUserId: adminId,
                     action,

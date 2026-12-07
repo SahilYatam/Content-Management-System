@@ -1,5 +1,4 @@
 import type { Request, Response } from "express";
-import { Types } from "mongoose";
 
 import { ApiError, ApiResponse, asyncHandler } from "../../shared/index.js";
 
