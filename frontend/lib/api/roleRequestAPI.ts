@@ -101,6 +101,7 @@ export const roleRequestAPI = api.injectEndpoints({
             invalidatesTags: [
                 { type: "RoleRequest", id: "MY_LIST" },
                 { type: "RoleRequest", id: "PENDING_LIST" },
+                { type: "AuditLog", id: "LIST" },
             ],
         }),
 
@@ -158,10 +159,20 @@ export const roleRequestAPI = api.injectEndpoints({
                 }
 
                 return [
-                    { type: "RoleRequest" as const, id },
-                    { type: "RoleRequest" as const, id: "PENDING_LIST" },
+                    {
+                        type: "RoleRequest" as const,
+                        id,
+                    },
+                    {
+                        type: "RoleRequest" as const,
+                        id: "PENDING_LIST",
+                    },
+                    {
+                        type: "AuditLog" as const,
+                        id: "LIST",
+                    },
 
-                    // Approval also changes the requester's role.
+                    // Approval changes the requester's role.
                     ...(status === "approved"
                         ? [
                               {

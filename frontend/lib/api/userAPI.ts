@@ -78,7 +78,10 @@ export const userAPI = api.injectEndpoints({
                 body,
             }),
 
-            invalidatesTags: [{ type: "User", id: "CURRENT" }],
+            invalidatesTags: [
+                { type: "User", id: "CURRENT" },
+                { type: "User", id: "LIST" },
+            ],
         }),
 
         // POST /users/login

@@ -44,12 +44,10 @@ export type GetArticlesResponse = ApiResponse<{
 // PATCH /articles/:id
 export type GetArticleResponse = ApiResponse<{
     article: ApiArticle;
-}>
+}>;
 
 // DELETE /articles/:id
-export type DeleteArticleResponse = ApiResponse<
-    Record<string, never>
->;
+export type DeleteArticleResponse = ApiResponse<Record<string, never>>;
 
 export type CreateArticleRequest = {
     categoryId: string;
@@ -70,7 +68,6 @@ export type UpdateArticleRequest = {
 
 export const articleAPI = api.injectEndpoints({
     endpoints: (builder) => ({
-
         // POST /articles
         createArticle: builder.mutation<
             GetArticleResponse,
@@ -79,27 +76,26 @@ export const articleAPI = api.injectEndpoints({
             query: (body) => ({
                 url: "/articles",
                 method: "POST",
-                body
+                body,
             }),
 
-            invalidatesTags: (result) => 
+            invalidatesTags: (result) =>
                 result
-                    ? [{ type: "Article", id: "List" }]
+                    ? [
+                          { type: "Article", id: "LIST" },
+                          { type: "AuditLog", id: "LIST" },
+                      ]
                     : [],
-
         }),
 
         // GET /articles/author
-        getArticlesByAuthor: builder.query<
-            GetArticlesResponse,
-            void
-        >({
+        getArticlesByAuthor: builder.query<GetArticlesResponse, void>({
             query: () => "/articles/author",
 
             providesTags: (result) => [
-                {type: "Article", id: "LIST"},
+                { type: "Article", id: "LIST" },
 
-                ...(result?.data.articles ?? []).map(({_id}) => ({
+                ...(result?.data.articles ?? []).map(({ _id }) => ({
                     type: "Article" as const,
                     id: _id,
                 })),
@@ -107,19 +103,16 @@ export const articleAPI = api.injectEndpoints({
         }),
 
         // GET /articles/status?status=draft
-        getArticlesByStatus: builder.query<
-            GetArticlesResponse,
-            ArticleStatus
-        >({
+        getArticlesByStatus: builder.query<GetArticlesResponse, ArticleStatus>({
             query: (status) => ({
                 url: "/articles/status",
-                params: {status}
+                params: { status },
             }),
 
             providesTags: (result) => [
-                {type: "Article", id: "LIST"},
+                { type: "Article", id: "LIST" },
 
-                ...(result?.data.articles ?? []).map(({_id}) => ({
+                ...(result?.data.articles ?? []).map(({ _id }) => ({
                     type: "Article" as const,
                     id: _id,
                 })),
@@ -127,31 +120,25 @@ export const articleAPI = api.injectEndpoints({
         }),
 
         // GET /articles/slug?slug=example
-        getArticleBySlug: builder.query<
-            GetArticleResponse,
-            string
-        >({
+        getArticleBySlug: builder.query<GetArticleResponse, string>({
             query: (slug) => ({
                 url: "/articles/slug",
-                params: {slug},
+                params: { slug },
             }),
 
             providesTags: (result) =>
                 result
                     ? [
-                        {
-                            type: "Article",
-                            id: result.data.article._id,
-                        },
-                    ]
+                          {
+                              type: "Article",
+                              id: result.data.article._id,
+                          },
+                      ]
                     : [],
         }),
 
         // GET /articles/:id
-        getArticleById: builder.query<
-            GetArticleResponse,
-            string
-        >({
+        getArticleById: builder.query<GetArticleResponse, string>({
             query: (id) => `/articles/${id}`,
 
             providesTags: (result, error, id) => [
@@ -176,17 +163,14 @@ export const articleAPI = api.injectEndpoints({
             invalidatesTags: (result, error, { id }) =>
                 result
                     ? [
-                        { type: "Article", id },
-                        { type: "Article", id: "LIST" },
-                    ]
+                          { type: "Article", id },
+                          { type: "Article", id: "LIST" },
+                      ]
                     : [],
         }),
 
         // DELETE /articles/:id
-        deleteArticle: builder.mutation<
-            DeleteArticleResponse,
-            string
-        >({
+        deleteArticle: builder.mutation<DeleteArticleResponse, string>({
             query: (id) => ({
                 url: `/articles/${id}`,
                 method: "DELETE",
@@ -195,9 +179,9 @@ export const articleAPI = api.injectEndpoints({
             invalidatesTags: (result, error, id) =>
                 result
                     ? [
-                        { type: "Article", id },
-                        { type: "Article", id: "LIST" },
-                    ]
+                          { type: "Article", id },
+                          { type: "Article", id: "LIST" },
+                      ]
                     : [],
         }),
     }),
@@ -214,4 +198,3 @@ export const {
     useUpdateArticleMutation,
     useDeleteArticleMutation,
 } = articleAPI;
-
