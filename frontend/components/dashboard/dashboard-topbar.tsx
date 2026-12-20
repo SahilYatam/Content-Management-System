@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -9,9 +10,14 @@ import {
     Search,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import {
+    Button,
+    buttonVariants,
+} from "@/components/ui/button";
+
 import {
     DropdownMenu,
+    DropdownMenuGroup,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuLabel,
@@ -51,9 +57,7 @@ export function DashboardTopbar({
 }: DashboardTopbarProps) {
     return (
         <header className="app-topbar">
-            {" "}
             <div className="app-topbar-left">
-                {" "}
                 <Button
                     variant="ghost"
                     size="icon"
@@ -61,9 +65,9 @@ export function DashboardTopbar({
                     aria-label="Open sidebar"
                     onClick={onOpenTabletSidebar}
                 >
-                    {" "}
-                    <PanelLeftClose />{" "}
+                    <PanelLeftClose />
                 </Button>
+
                 <Button
                     variant="ghost"
                     size="icon"
@@ -73,63 +77,81 @@ export function DashboardTopbar({
                 >
                     <Menu />
                 </Button>
+
                 <div className="breadcrumb">
                     <span>Workspace</span>
                     <ChevronRight size={14} />
                     <strong>{title}</strong>
                 </div>
             </div>
+
             <div className="app-topbar-actions">
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="search-shortcut"
+                {/* Browse articles */}
+                <Link
+                    href="/articles"
+                    aria-label="Browse articles"
                     title="Browse articles"
+                    className={buttonVariants({
+                        variant: "ghost",
+                        size: "icon",
+                        className: "search-shortcut",
+                    })}
                 >
-                    <Link href="/articles" aria-label="Browse articles">
-                        <Search />
-                    </Link>
-                </Button>
+                    <Search />
+                </Link>
 
                 <span className="topbar-divider" />
 
+                {/* Profile dropdown */}
                 <DropdownMenu>
-                    <DropdownMenuTrigger >
-                        <Button variant="ghost" className="profile-trigger">
-                            <span className="topbar-avatar">
-                                {person.initials}
-                            </span>
+                    <DropdownMenuTrigger
+                        render={
+                            <Button
+                                variant="ghost"
+                                className="profile-trigger"
+                            />
+                        }
+                    >
+                        <span className="topbar-avatar">
+                            {person.initials}
+                        </span>
 
-                            <span className="profile-name">
-                                {person.name.split(" ")[0]}
-                            </span>
+                        <span className="profile-name">
+                            {person.name.split(" ")[0]}
+                        </span>
 
-                            <ChevronDown size={14} />
-                        </Button>
+                        <ChevronDown size={14} />
                     </DropdownMenuTrigger>
 
                     <DropdownMenuContent align="end" className="w-52">
-                        <DropdownMenuLabel>
-                            <span className="text-xs text-muted-foreground">
-                                Viewing as {role}
-                            </span>
-                        </DropdownMenuLabel>
 
-                        <DropdownMenuSeparator />
+                        {/* Profile information and dashboard navigation */}
+                        <DropdownMenuGroup>
+                            <DropdownMenuLabel>
+                                <span className="text-xs text-muted-foreground">
+                                    Viewing as {role}
+                                </span>
+                            </DropdownMenuLabel>
 
-                        {roles.map((item) => (
-                            <DropdownMenuItem key={item}>
-                                <Link href={dashboardRoutes[item]}>
+                            {roles.map((item) => (
+                                <DropdownMenuItem
+                                    key={item}
+                                    render={
+                                        <Link href={dashboardRoutes[item]} />
+                                    }
+                                >
                                     {item} dashboard
-                                </Link>
-                            </DropdownMenuItem>
-                        ))}
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuGroup>
 
                         <DropdownMenuSeparator />
 
-                        <DropdownMenuItem >
-                            <Link href="/">View publication</Link>
+                        {/* Publication navigation */}
+                        <DropdownMenuItem render={<Link href="/" />}>
+                            View publication
                         </DropdownMenuItem>
+
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
