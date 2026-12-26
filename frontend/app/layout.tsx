@@ -5,6 +5,7 @@ import { PrototypeProvider } from "@/lib/types/prototype-store";
 import { Toaster } from "sonner";
 
 import "./globals.css";
+import StoreProvider from "@/lib/StoreProvider";
 
 const dmSans = DM_Sans({
     variable: "--font-dm-sans",
@@ -33,10 +34,11 @@ export default function RootLayout({
             className={`${dmSans.variable} ${newsreader.variable} antialiased`}
         >
             <body className="min-h-full">
-                <PrototypeProvider>
-                    {children}
-                </PrototypeProvider>
-
+                    <StoreProvider>
+                        <PrototypeProvider>
+                            {children}
+                        </PrototypeProvider>
+                    </StoreProvider>
                 <Toaster />
             </body>
         </html>

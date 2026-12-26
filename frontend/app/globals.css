@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-ui);
   --font-serif: var(--font-editorial);
 
   --color-background: var(--background);
@@ -53,8 +53,8 @@
 
 :root {
   /* Fonts */
-  --font-ui: "DM Sans", sans-serif;
-  --font-editorial: "Newsreader", Georgia, serif;
+  --font-ui: var(--font-dm-sans), sans-serif;
+  --font-editorial: var(--font-newsreader), Georgia, serif;
 
   /* Base colors */
 
