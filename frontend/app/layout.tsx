@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 
 import "./globals.css";
 import StoreProvider from "@/lib/StoreProvider";
+import { AuthBootstrap } from "@/components/auth/auth-bootstrap";
 
 const dmSans = DM_Sans({
     variable: "--font-dm-sans",
@@ -35,6 +36,8 @@ export default function RootLayout({
         >
             <body className="min-h-full">
                     <StoreProvider>
+                        <AuthBootstrap/>
+
                         <PrototypeProvider>
                             {children}
                         </PrototypeProvider>

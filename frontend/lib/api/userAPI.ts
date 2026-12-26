@@ -1,5 +1,5 @@
 import { api } from "./api";
-import { ApiResponse } from "./api.types";
+import type { ApiResponse } from "./api.types";
 
 export type UserRole = "member" | "editor" | "admin";
 export type UserStatus = "active" | "suspended";

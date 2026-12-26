@@ -8,21 +8,35 @@ import { ArticleCard } from "@/components/articles/article-card";
 
 import { usePublishedCards } from "@/lib/types/prototype-store";
 import { SectionHeading } from "../section-heading";
+import { useAuth } from "@/lib/hooks/use-auth";
 
 const categories = ["Design", "Culture", "Ideas", "Perspective"];
 
 export function HomepageContent() {
+    const { user, status, isAuthenticated } = useAuth()
+
     const articles = usePublishedCards();
     const featuredArticle = articles[0];
 
     if (!featuredArticle) {
         return null;
     }
-
     return (
         <>
             {" "}
             <section className="home-intro public-container">
+                {status === "loading" && (
+                    <span>Loading...</span>
+                )}
+
+                {status === "guest" && (
+                    <Link href="/login">Log in</Link>
+                )}
+
+                {isAuthenticated && user && (
+                    <span>{user.name}</span>
+                )}
+
                 {" "}
                 <div className="eyebrow accent-eyebrow">
                     AN INDEPENDENT PUBLICATION <span className="intro-line" />
