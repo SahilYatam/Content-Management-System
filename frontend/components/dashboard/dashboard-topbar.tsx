@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
     ChevronDown,
     ChevronRight,
@@ -9,6 +10,7 @@ import {
     PanelLeftClose,
     Search,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import {
     Button,
@@ -26,6 +28,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import type { DashboardRole } from "@/components/dashboard/dashboard-layout";
+import { useLogoutMutation } from "@/lib/api/userAPI";
+import { getApiErrorMessage } from "@/lib/utils/api-error";
 
 interface WorkspacePerson {
     name: string;
@@ -46,8 +50,6 @@ const dashboardRoutes: Record<DashboardRole, string> = {
     Admin: "/dashboard/admin",
 };
 
-const roles: DashboardRole[] = ["Member", "Editor", "Admin"];
-
 export function DashboardTopbar({
     role,
     title,
@@ -55,6 +57,22 @@ export function DashboardTopbar({
     onOpenTabletSidebar,
     onOpenMobileSidebar,
 }: DashboardTopbarProps) {
+    const router = useRouter();
+
+    const [logout, { isLoading: isLoggingOut }] = useLogoutMutation();
+
+    async function handleLogout() {
+        try {
+            await logout().unwrap();
+
+            toast.success("You have been logged out.");
+
+            router.replace("/");
+        } catch (apiError: unknown) {
+            toast.error(getApiErrorMessage(apiError));
+        }
+    }
+
     return (
         <header className="app-topbar">
             <div className="app-topbar-left">
@@ -86,7 +104,6 @@ export function DashboardTopbar({
             </div>
 
             <div className="app-topbar-actions">
-                {/* Browse articles */}
                 <Link
                     href="/articles"
                     aria-label="Browse articles"
@@ -102,7 +119,6 @@ export function DashboardTopbar({
 
                 <span className="topbar-divider" />
 
-                {/* Profile dropdown */}
                 <DropdownMenu>
                     <DropdownMenuTrigger
                         render={
@@ -124,34 +140,36 @@ export function DashboardTopbar({
                     </DropdownMenuTrigger>
 
                     <DropdownMenuContent align="end" className="w-52">
-
-                        {/* Profile information and dashboard navigation */}
                         <DropdownMenuGroup>
                             <DropdownMenuLabel>
                                 <span className="text-xs text-muted-foreground">
-                                    Viewing as {role}
+                                    Signed in as {role}
                                 </span>
                             </DropdownMenuLabel>
 
-                            {roles.map((item) => (
-                                <DropdownMenuItem
-                                    key={item}
-                                    render={
-                                        <Link href={dashboardRoutes[item]} />
-                                    }
-                                >
-                                    {item} dashboard
-                                </DropdownMenuItem>
-                            ))}
+                            <DropdownMenuItem
+                                render={
+                                    <Link href={dashboardRoutes[role]} />
+                                }
+                            >
+                                Your dashboard
+                            </DropdownMenuItem>
                         </DropdownMenuGroup>
 
                         <DropdownMenuSeparator />
 
-                        {/* Publication navigation */}
                         <DropdownMenuItem render={<Link href="/" />}>
                             View publication
                         </DropdownMenuItem>
 
+                        <DropdownMenuSeparator />
+
+                        <DropdownMenuItem
+                            onClick={handleLogout}
+                            disabled={isLoggingOut}
+                        >
+                            {isLoggingOut ? "Logging out..." : "Log out"}
+                        </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>

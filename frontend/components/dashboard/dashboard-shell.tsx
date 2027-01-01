@@ -1,19 +1,17 @@
+
 "use client";
 
 import { useState, type ReactNode } from "react";
 
-import {
-    MEMBER_ID,
-    useActiveEditor,
-    usePrototype,
-} from "@/lib/types/prototype-store";
+import type { ApiUser } from "@/lib/api/userAPI";
+import type { DashboardRole } from "@/components/dashboard/dashboard-layout";
 
-import { DashboardRole } from "@/components/dashboard/dashboard-layout";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
 import { DashboardTopbar } from "@/components/dashboard/dashboard-topbar";
 
 interface DashboardShellProps {
     role: DashboardRole;
+    user: ApiUser;
     title: string;
     eyebrow?: string;
     children: ReactNode;
@@ -24,49 +22,38 @@ interface WorkspacePerson {
     initials: string;
 }
 
-const getWorkspacePerson = (
-    role: DashboardRole,
-    users: ReturnType<typeof usePrototype>["users"],
-    editor: ReturnType<typeof useActiveEditor>,
-): WorkspacePerson => {
-    const user =
-        role === "Member"
-            ? users.find((user) => user.id === MEMBER_ID)
-            : role === "Editor"
-              ? editor
-              : users.find((user) => user.role === "Admin");
-
-    if (!user) {
-        throw new Error(`Unable to find workspace user for role: ${role}`);
-    }
-
-    return {
-        name: user.name,
-        initials: user.initials,
-    };
-};
-
 export function DashboardShell({
     role,
+    user,
     title,
     eyebrow,
     children,
 }: DashboardShellProps) {
-    const { users } = usePrototype();
-    const editor = useActiveEditor();
-
-    const person = getWorkspacePerson(role, users, editor);
-
     const [mobileOpen, setMobileOpen] = useState(false);
     const [tabletOpen, setTabletOpen] = useState(false);
+
+    const name = user.name.trim() || user.username;
+    const nameParts = name.split(/\s+/).filter(Boolean);
+
+    const initials =
+        nameParts
+            .slice(0, 2)
+            .map((part) => part.charAt(0))
+            .join("")
+            .toUpperCase() || user.username.slice(0, 2).toUpperCase();
+
+    const person: WorkspacePerson = {
+        name,
+        initials,
+    };
 
     const closeMobileSidebar = () => setMobileOpen(false);
     const closeTabletSidebar = () => setTabletOpen(false);
 
     return (
         <div className="app-layout">
-            {" "}
             <DashboardSidebar role={role} person={person} />
+
             {tabletOpen && (
                 <>
                     <div
@@ -82,6 +69,7 @@ export function DashboardShell({
                     />
                 </>
             )}
+
             {mobileOpen && (
                 <>
                     <div
@@ -98,6 +86,7 @@ export function DashboardShell({
                     />
                 </>
             )}
+
             <div className="app-main">
                 <DashboardTopbar
                     role={role}
@@ -120,7 +109,7 @@ export function DashboardShell({
                             </div>
 
                             <span className="page-date">
-                                Interactive prototype
+                                {role} workspace
                             </span>
                         </div>
 

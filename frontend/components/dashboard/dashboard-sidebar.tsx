@@ -40,8 +40,6 @@ const dashboardRoutes: Record<DashboardRole, string> = {
     Admin: "/dashboard/admin",
 };
 
-const roles: DashboardRole[] = ["Member", "Editor", "Admin"];
-
 function isActivePath(pathname: string, href: string, exact = false) {
     if (exact) {
         return pathname === href;
@@ -197,24 +195,6 @@ export function DashboardSidebar({
                     <BookOpen size={18} />
                     Publication
                 </Link>
-
-                <span className="sidebar-label sidebar-label-spaced">
-                    SWITCH VIEW
-                </span>
-
-                {roles.map((item) => (
-                    <Link
-                        key={item}
-                        href={dashboardRoutes[item]}
-                        className={`${linkClassName(
-                            dashboardRoutes[item],
-                        )} role-link`}
-                        onClick={onNavigate}
-                    >
-                        <span className="role-symbol">{item[0]}</span>
-                        {item} dashboard
-                    </Link>
-                ))}
             </nav>
 
             <div className="sidebar-bottom">
