@@ -66,6 +66,31 @@ export type UpdateArticleRequest = {
     coverImage?: string;
 };
 
+export type PublicArticleAuthor = {
+    _id: string;
+    name: string;
+    username: string;
+};
+
+export type PublicArticleCategory = {
+    _id: string;
+    name: string;
+    slug: string;
+};
+
+export type PublicApiArticle = Omit<ApiArticle, "userId" | "categoryId"> & {
+    userId: PublicArticleAuthor | null;
+    categoryId: PublicArticleCategory | null;
+};
+
+export type GetPublishedArticlesResponse = ApiResponse<{
+    articles: PublicApiArticle[];
+}>;
+
+export type GetPublicArticleResponse = ApiResponse<{
+    article: PublicApiArticle;
+}>;
+
 export const articleAPI = api.injectEndpoints({
     endpoints: (builder) => ({
         // POST /articles
@@ -102,6 +127,22 @@ export const articleAPI = api.injectEndpoints({
             ],
         }),
 
+        // GET /articles
+        getPublishedArticles: builder.query<GetPublishedArticlesResponse, void>(
+            {
+                query: () => "/articles",
+
+                providesTags: (result) => [
+                    { type: "Article", id: "LIST" },
+
+                    ...(result?.data.articles ?? []).map(({ _id }) => ({
+                        type: "Article" as const,
+                        id: _id,
+                    })),
+                ],
+            },
+        ),
+
         // GET /articles/status?status=draft
         getArticlesByStatus: builder.query<GetArticlesResponse, ArticleStatus>({
             query: (status) => ({
@@ -120,7 +161,7 @@ export const articleAPI = api.injectEndpoints({
         }),
 
         // GET /articles/slug?slug=example
-        getArticleBySlug: builder.query<GetArticleResponse, string>({
+        getArticleBySlug: builder.query<GetPublicArticleResponse, string>({
             query: (slug) => ({
                 url: "/articles/slug",
                 params: { slug },
@@ -191,6 +232,7 @@ export const articleAPI = api.injectEndpoints({
 
 export const {
     useCreateArticleMutation,
+    useGetPublishedArticlesQuery,
     useGetArticlesByAuthorQuery,
     useGetArticlesByStatusQuery,
     useGetArticleBySlugQuery,

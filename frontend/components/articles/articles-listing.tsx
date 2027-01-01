@@ -1,9 +1,12 @@
+
 "use client";
 
 import Link from "next/link";
 
 import { ArticleCard } from "./article-card";
-import { usePublishedCards } from "@/lib/types/prototype-store";
+
+import { useGetPublishedArticlesQuery } from "@/lib/api/articleAPI";
+import { toCardArticle } from "@/lib/utils/article-adapter";
 
 const FILTER_OPTIONS = [
     "All",
@@ -20,7 +23,13 @@ type ArticlesListingProps = {
 };
 
 export function ArticlesListing({ category }: ArticlesListingProps) {
-    const articles = usePublishedCards();
+    const {
+        data,
+        isLoading,
+        isError,
+    } = useGetPublishedArticlesQuery();
+
+    const articles = (data?.data.articles ?? []).map(toCardArticle);
 
     const activeCategory: ArticleCategory =
         category && FILTER_OPTIONS.includes(category as ArticleCategory)
@@ -30,12 +39,16 @@ export function ArticlesListing({ category }: ArticlesListingProps) {
     const visibleArticles =
         activeCategory === "All"
             ? articles
-            : articles.filter((article) => article.category === activeCategory);
+            : articles.filter(
+                  (article) => article.category === activeCategory,
+              );
 
     return (
         <>
-            {" "}
-            <div className="eyebrow accent-eyebrow">THE FOLIO ARCHIVE </div>
+            <div className="eyebrow accent-eyebrow">
+                THE FOLIO ARCHIVE
+            </div>
+
             <div className="listing-heading">
                 <h1>
                     {activeCategory}
@@ -44,6 +57,7 @@ export function ArticlesListing({ category }: ArticlesListingProps) {
 
                 <p>Thoughtful writing for the endlessly curious.</p>
             </div>
+
             <nav className="listing-filter" aria-label="Filter articles">
                 {FILTER_OPTIONS.map((item) => {
                     const isActive = activeCategory === item;
@@ -65,16 +79,35 @@ export function ArticlesListing({ category }: ArticlesListingProps) {
                     );
                 })}
             </nav>
-            {visibleArticles.length === 0 && (
+
+            {isLoading && (
+                <p className="page-subtitle" aria-live="polite">
+                    Loading articles...
+                </p>
+            )}
+
+            {isError && (
+                <p className="page-subtitle" role="alert">
+                    Unable to load articles. Please try again.
+                </p>
+            )}
+
+            {!isLoading && !isError && visibleArticles.length === 0 && (
                 <p className="page-subtitle">
                     No stories in this category yet.
                 </p>
             )}
-            <div className="article-grid listing-grid">
-                {visibleArticles.map((article) => (
-                    <ArticleCard key={article.slug} article={article} />
-                ))}
-            </div>
+
+            {!isLoading && !isError && visibleArticles.length > 0 && (
+                <div className="article-grid listing-grid">
+                    {visibleArticles.map((article) => (
+                        <ArticleCard
+                            key={article.slug}
+                            article={article}
+                        />
+                    ))}
+                </div>
+            )}
         </>
     );
 }
