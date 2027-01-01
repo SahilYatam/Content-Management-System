@@ -84,6 +84,10 @@ const updateArticle = async (
     return article;
 };
 
+const findPublishedArticles = async () => {
+    return articleRepo.findPublishedArticles();
+};
+
 const findArticleById = async (id: Types.ObjectId | string) => {
     const article = await articleRepo.findArticleById(id);
 
@@ -127,6 +131,7 @@ const deleteArticleById = async (id: Types.ObjectId | string) => {
 export const articleService = {
     createArticle,
     updateArticle,
+    findPublishedArticles,
     findArticleById,
     findArticleBySlug,
     findArticlesByStatus,

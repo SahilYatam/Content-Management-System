@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import {
     Article,
+    ARTICLE_STATUS,
     ArticleDocument,
     ArticleStatus,
     IArticle,
@@ -53,6 +54,15 @@ const updateArticle = async (
     ).exec();
 };
 
+const findPublishedArticles = async (): Promise<ArticleLean[]> => {
+    return Article.find({
+        status: ARTICLE_STATUS.PUBLISHED,
+    })
+        .sort({ publishedAt: -1, createdAt: -1 })
+        .lean<ArticleLean[]>()
+        .exec();
+};
+
 const findArticleById = async (
     id: Types.ObjectId | string,
 ): Promise<ArticleLean | null> => {
@@ -60,7 +70,9 @@ const findArticleById = async (
 };
 
 const findArticleBySlug = async (slug: string): Promise<ArticleLean | null> => {
-    return Article.findOne({ slug }).lean<ArticleLean>().exec();
+    return Article.findOne({ slug, status: ARTICLE_STATUS.PUBLISHED })
+        .lean<ArticleLean>()
+        .exec();
 };
 
 const findArticlesByAuthor = async (
@@ -88,6 +100,7 @@ const deleteArticleById = async (
 };
 
 export const articleRepo = {
+    findPublishedArticles,
     existsByCategoryId,
     createArticle,
     updateArticle,

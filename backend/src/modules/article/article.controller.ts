@@ -71,6 +71,20 @@ const updateArticle = asyncHandler(
     },
 );
 
+const findPublishedArticles = asyncHandler(
+    async (_req: Request, res: Response) => {
+        const articles = await articleService.findPublishedArticles();
+
+        return res.status(200).json(
+            new ApiResponse(
+                200,
+                { articles },
+                "Published articles fetched successfully",
+            ),
+        );
+    },
+);
+
 const findArticleById = asyncHandler(
     async (req: Request, res: Response) => {
         const id = getArticleId(req);
@@ -170,6 +184,7 @@ const deleteArticleById = asyncHandler(
 export const articleController = {
     createArticle,
     updateArticle,
+    findPublishedArticles,
     findArticleById,
     findArticleBySlug,
     findArticleByStatus,

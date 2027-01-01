@@ -5,6 +5,7 @@ const articleRouter = Router();
 
 articleRouter.post("/", articleController.createArticle);
 
+articleRouter.get("/", articleController.findPublishedArticles);
 articleRouter.get("/author", articleController.findArticlesByAuthor);
 articleRouter.get("/status", articleController.findArticleByStatus);
 articleRouter.get("/slug", articleController.findArticleBySlug);
