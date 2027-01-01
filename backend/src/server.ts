@@ -7,7 +7,7 @@ import { app } from "./app.js";
 import { connectDB } from "./config/db.js";
 import { logger } from "./shared/index.js";
 
-const PORT = Number(process.env.PORT) || 8015;
+const PORT = Number(process.env.PORT) || 8011;
 const SHUTDOWN_TIMEOUT = 10_000;
 
 let server: http.Server | null = null;

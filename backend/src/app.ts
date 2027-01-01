@@ -27,7 +27,7 @@ export const app = express();
 app.use(helmet());
 app.use(
     cors({
-        origin: process.env.CLIENT_URL || "http://localhost:3000",
+        origin: process.env.CLIENT_URL || "http://localhost:3001",
         credentials: true,
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     }),
@@ -58,7 +58,7 @@ function limiter(windowMs: number, max: number) {
 const globalRateLimiting = limiter(15 * 60 * 1000, 1000); // 15 minutes, 1000 requests
 app.use(globalRateLimiting);
 
-app.use("/api/user", userRouter);
+app.use("/api/users", userRouter);
 app.use("/api/session", sessionRouter);
 app.use("/api/role-request", roleRequestRouter);
 app.use("/api/categories", categoryRouter);
