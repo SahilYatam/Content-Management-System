@@ -29,6 +29,23 @@ export interface CreateArticleInput {
     coverImage?: string;
 }
 
+export type PublicArticleLean = Omit<
+    ArticleLean,
+    "userId" | "categoryId"
+> & {
+    userId: {
+        _id: Types.ObjectId;
+        name: string;
+        username: string;
+    } | null;
+
+    categoryId: {
+        _id: Types.ObjectId;
+        name: string;
+        slug: string;
+    } | null;
+};
+
 const createArticle = async (
     input: CreateArticleInput,
 ): Promise<ArticleDocument> => {
@@ -54,12 +71,14 @@ const updateArticle = async (
     ).exec();
 };
 
-const findPublishedArticles = async (): Promise<ArticleLean[]> => {
+const findPublishedArticles = async (): Promise<PublicArticleLean[]> => {
     return Article.find({
         status: ARTICLE_STATUS.PUBLISHED,
     })
+        .populate("userId", "name username")
+        .populate("categoryId", "name slug")
         .sort({ publishedAt: -1, createdAt: -1 })
-        .lean<ArticleLean[]>()
+        .lean<PublicArticleLean[]>()
         .exec();
 };
 
@@ -69,9 +88,16 @@ const findArticleById = async (
     return Article.findById(id).lean<ArticleLean>().exec();
 };
 
-const findArticleBySlug = async (slug: string): Promise<ArticleLean | null> => {
-    return Article.findOne({ slug, status: ARTICLE_STATUS.PUBLISHED })
-        .lean<ArticleLean>()
+const findArticleBySlug = async (
+    slug: string,
+): Promise<PublicArticleLean | null> => {
+    return Article.findOne({
+        slug,
+        status: ARTICLE_STATUS.PUBLISHED,
+    })
+        .populate("userId", "name username")
+        .populate("categoryId", "name slug")
+        .lean<PublicArticleLean>()
         .exec();
 };
 
